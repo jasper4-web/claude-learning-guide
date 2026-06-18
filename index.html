@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learn Claude &amp; Claude Code — A Guided Path</title>
+<style>
+  :root {
+    --bg:        #0a0a0c;
+    --bg-2:      #0e0e12;
+    --panel:     #15151b;
+    --panel-2:   #1b1b23;
+    --border:    #262630;
+    --border-2:  #34343f;
+    --text:      #ECECEF;
+    --muted:     #9A9AA8;
+    --faint:     #6B6B78;
+    --accent:    #E8825C;   /* Claude coral */
+    --accent-2:  #F2A878;
+    --violet:    #8A8FFF;
+    --violet-2:  #B3A0FF;
+    --green:     #5FD3A0;
+    --radius:    16px;
+    --shadow:    0 24px 60px -20px rgba(0,0,0,.7);
+    --maxw:      1080px;
+    font-synthesis: none;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ambient glow background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(620px circle at 15% -5%, rgba(232,130,92,.16), transparent 60%),
+      radial-gradient(700px circle at 92% 8%, rgba(138,143,255,.13), transparent 60%),
+      radial-gradient(900px circle at 50% 120%, rgba(232,130,92,.07), transparent 55%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    padding: 90px 0 48px;
+    text-align: center;
+    position: relative;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent-2);
+    border: 1px solid var(--border-2);
+    background: rgba(232,130,92,.06);
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 26px;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  h1 {
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    line-height: 1.05; font-weight: 800; letter-spacing: -.03em;
+    margin-bottom: 22px;
+  }
+  h1 .grad {
+    background: linear-gradient(105deg, var(--accent) 0%, var(--accent-2) 45%, var(--violet-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede {
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    color: var(--muted); max-width: 660px; margin: 0 auto 34px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 13.5px; font-weight: 500; color: var(--text);
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 999px;
+  }
+  .chip svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---------- Section scaffolding ---------- */
+  section { padding: 46px 0; }
+  .section-head { margin-bottom: 30px; }
+  .kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  h2 { font-size: clamp(1.5rem, 3.5vw, 2.05rem); font-weight: 750; letter-spacing: -.02em; }
+  .section-head p { color: var(--muted); margin-top: 10px; max-width: 640px; }
+
+  /* ---------- Track toggle ---------- */
+  .toggle-card {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 30px; box-shadow: var(--shadow);
+  }
+  .toggle-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .track-btn {
+    flex: 1 1 280px; cursor: pointer; text-align: left;
+    background: var(--bg-2); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 22px; transition: all .18s ease;
+    color: var(--text); font-family: inherit;
+  }
+  .track-btn:hover { border-color: var(--border-2); transform: translateY(-2px); }
+  .track-btn.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(232,130,92,.10), rgba(232,130,92,.02));
+    box-shadow: 0 0 0 1px var(--accent), 0 12px 30px -12px rgba(232,130,92,.35);
+  }
+  .track-btn .tb-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .track-btn .tb-icon {
+    width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+    background: rgba(232,130,92,.12); flex-shrink: 0;
+  }
+  .track-btn .tb-icon svg { width: 22px; height: 22px; stroke: var(--accent-2); }
+  .track-btn.violet .tb-icon { background: rgba(138,143,255,.13); }
+  .track-btn.violet .tb-icon svg { stroke: var(--violet-2); }
+  .track-btn h3 { font-size: 1.12rem; font-weight: 700; }
+  .track-btn .tb-sub { font-size: 13px; color: var(--faint); font-weight: 500; }
+  .track-btn p { font-size: 14px; color: var(--muted); }
+
+  /* ---------- Progress ---------- */
+  .progress-bar-wrap {
+    display: flex; align-items: center; gap: 16px; margin: 30px 0 26px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+  }
+  .pbar { flex: 1; height: 9px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .pbar > span {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 999px; transition: width .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .ptext { font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .ptext b { color: var(--text); }
+  .reset-btn {
+    background: none; border: 1px solid var(--border-2); color: var(--muted);
+    font-family: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 8px;
+    cursor: pointer; transition: all .15s;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--faint); }
+
+  /* ---------- Roadmap ---------- */
+  .roadmap { position: relative; padding-left: 8px; }
+  .step {
+    position: relative; display: flex; gap: 20px;
+    padding: 4px 0 26px 0;
+  }
+  .step:not(:last-child)::before {
+    content: ""; position: absolute; left: 19px; top: 42px; bottom: -4px;
+    width: 2px; background: linear-gradient(var(--border-2), var(--border));
+  }
+  .step-num {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 11px;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    background: var(--panel-2); border: 1.5px solid var(--border-2); color: var(--muted);
+    z-index: 1; transition: all .2s;
+  }
+  .step.done .step-num {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #1a0f0a;
+  }
+  .step-body {
+    flex: 1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; transition: all .2s;
+  }
+  .step.done .step-body { opacity: .62; }
+  .step-body .sb-head { display: flex; align-items: flex-start; gap: 12px; }
+  .step-check {
+    appearance: none; -webkit-appearance: none; flex-shrink: 0;
+    width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border-2);
+    cursor: pointer; position: relative; margin-top: 2px; transition: all .15s; background: var(--bg-2);
+  }
+  .step-check:hover { border-color: var(--accent); }
+  .step-check:checked { background: var(--accent); border-color: var(--accent); }
+  .step-check:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid #1a0f0a; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+  }
+  .sb-titles { flex: 1; }
+  .sb-titles h4 { font-size: 1.06rem; font-weight: 700; letter-spacing: -.01em; }
+  .step.done .sb-titles h4 { text-decoration: line-through; text-decoration-color: var(--faint); }
+  .sb-titles .sb-meta { font-size: 12.5px; color: var(--faint); font-weight: 600; margin-top: 1px; }
+  .step-body p { font-size: 14px; color: var(--muted); margin: 10px 0 0 34px; }
+  .step-link {
+    display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 34px;
+    font-size: 13px; font-weight: 600; color: var(--accent-2);
+    border: 1px solid var(--border-2); border-radius: 8px; padding: 6px 12px; transition: all .15s;
+  }
+  .step-link:hover { border-color: var(--accent); background: rgba(232,130,92,.06); }
+  .step-link svg { width: 13px; height: 13px; }
+
+  /* ---------- Resource library ---------- */
+  .lib-group { margin-bottom: 36px; }
+  .lib-group h3 {
+    font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .lib-group .lg-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .lg-free { background: rgba(95,211,160,.13); color: var(--green); }
+  .lg-paid { background: rgba(138,143,255,.13); color: var(--violet-2); }
+  .lg-ref  { background: rgba(154,154,168,.12); color: var(--muted); }
+  .lib-group > p.lg-desc { color: var(--faint); font-size: 14px; margin-bottom: 18px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+  .card {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; display: flex; flex-direction: column; transition: all .2s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--border-2); box-shadow: var(--shadow); }
+  .card .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .badge {
+    font-size: 11px; font-weight: 600; letter-spacing: .02em;
+    padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border-2); color: var(--muted);
+  }
+  .badge.b-official { color: var(--accent-2); border-color: rgba(232,130,92,.4); background: rgba(232,130,92,.06); }
+  .badge.b-free { color: var(--green); border-color: rgba(95,211,160,.35); }
+  .badge.b-paid { color: var(--violet-2); border-color: rgba(138,143,255,.35); }
+  .card h4 { font-size: 1.18rem; font-weight: 750; letter-spacing: -.01em; margin-bottom: 8px; }
+  .card .who { font-size: 13px; color: var(--faint); margin-bottom: 14px; font-weight: 500; }
+  .card .learn-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--faint); margin-bottom: 9px;
+  }
+  .card ul { list-style: none; margin-bottom: 18px; }
+  .card ul li {
+    font-size: 13.5px; color: var(--muted); padding-left: 22px; position: relative; margin-bottom: 7px;
+  }
+  .card ul li::before {
+    content: ""; position: absolute; left: 4px; top: 8px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent); opacity: .8;
+  }
+  .card .cta {
+    margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 650; font-size: 14px; padding: 11px 16px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border-2); color: var(--text);
+    transition: all .18s;
+  }
+  .card .cta:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0f0a; border-color: transparent; }
+  .card .cta svg { width: 15px; height: 15px; }
+
+  /* ---------- Recommendation callout ---------- */
+  .callout {
+    background: linear-gradient(120deg, rgba(232,130,92,.1), rgba(138,143,255,.07));
+    border: 1px solid var(--border-2); border-radius: var(--radius);
+    padding: 28px 30px; display: flex; gap: 20px; align-items: flex-start;
+  }
+  .callout .star {
+    flex-shrink: 0; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .callout .star svg { width: 24px; height: 24px; stroke: #1a0f0a; }
+  .callout h3 { font-size: 1.15rem; font-weight: 750; margin-bottom: 8px; }
+  .callout p { color: var(--muted); font-size: 14.5px; }
+  .callout strong { color: var(--text); }
+  .callout code {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .86em; background: rgba(0,0,0,.4); border: 1px solid var(--border-2);
+    padding: 2px 7px; border-radius: 6px; color: var(--accent-2);
+  }
+
+  /* ---------- Habits ---------- */
+  .habits { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 16px; }
+  .habit {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  }
+  .habit .h-icon {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(232,130,92,.1); margin-bottom: 13px;
+  }
+  .habit .h-icon svg { width: 19px; height: 19px; stroke: var(--accent-2); }
+  .habit h4 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .habit p { font-size: 13.5px; color: var(--muted); }
+  .habit code {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .85em; background: rgba(0,0,0,.4); padding: 1px 6px; border-radius: 5px; color: var(--accent-2);
+  }
+
+  /* ---------- Jargon ---------- */
+  .jargon { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 14px; }
+  .term {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; transition: border-color .18s;
+  }
+  .term:hover { border-color: var(--border-2); }
+  .term dt {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 14px; font-weight: 600; color: var(--accent-2); margin-bottom: 6px;
+  }
+  .term dd { font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- Footer ---------- */
+  footer {
+    border-top: 1px solid var(--border); margin-top: 30px; padding: 36px 0 60px; text-align: center;
+  }
+  footer p { color: var(--faint); font-size: 13px; }
+  footer .src { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; }
+  footer .src a { color: var(--muted); font-size: 12.5px; border-bottom: 1px dotted var(--border-2); }
+  footer .src a:hover { color: var(--accent-2); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    header.hero { padding: 60px 0 36px; }
+    .step-body p, .step-link { margin-left: 0; }
+    .callout { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Learning Guide</span>
+    <h1>Learn <span class="grad">Claude &amp; Claude Code</span><br />the fast, guided way</h1>
+    <p class="lede">A sequenced path from zero to genuinely productive — built from Anthropic's own free courses plus the best vetted resources. Pick your track, follow the steps, check them off.</p>
+    <div class="chips">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5FD3A0" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Mostly free &amp; official
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#F2A878" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        ~1–2 days to productive
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8A8FFF" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6L5.7 21 8 14 2 9.6h7.6z"/></svg>
+        Curated, not a link dump
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TRACK PICKER ============ -->
+<section id="track">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Step 1 · Choose your track</div>
+      <h2>How will your buddy use Claude?</h2>
+      <p>The path is different for someone writing code vs. someone using Claude to run a business. Pick one — the roadmap below updates instantly.</p>
+    </div>
+
+    <div class="toggle-card">
+      <div class="toggle-row">
+        <button class="track-btn active" data-track="builder" id="btn-builder">
+          <div class="tb-top">
+            <span class="tb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <div>
+              <h3>The Builder</h3>
+              <div class="tb-sub">Developer / technical</div>
+            </div>
+          </div>
+          <p>Writes or wants to write code. Goal: ship features, refactor, and automate dev work with Claude as a pair-programmer.</p>
+        </button>
+
+        <button class="track-btn violet" data-track="operator" id="btn-operator">
+          <div class="tb-top">
+            <span class="tb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+            </span>
+            <div>
+              <h3>The Operator</h3>
+              <div class="tb-sub">Business / non-coder</div>
+            </div>
+          </div>
+          <p>Runs work, not codebases. Goal: use Claude as an AI coworker for research, content, automation, and getting real tasks done.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Step 2 · Follow the path</div>
+      <h2 id="path-title">Your Builder Path</h2>
+      <p id="path-sub">Do these in order. Each builds on the last. Check a box when you finish — your progress saves automatically in this browser.</p>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="pbar"><span id="pbar-fill"></span></div>
+      <span class="ptext"><b id="pbar-done">0</b>/<span id="pbar-total">0</span> done</span>
+      <button class="reset-btn" id="reset-progress">Reset</button>
+    </div>
+
+    <div class="roadmap" id="roadmap-steps"><!-- injected by JS --></div>
+  </div>
+</section>
+
+<!-- ============ RECOMMENDATION ============ -->
+<section id="rec">
+  <div class="wrap">
+    <div class="callout">
+      <span class="star">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6L5.7 21 8 14 2 9.6h7.6z"/></svg>
+      </span>
+      <div>
+        <h3>The single highest-leverage habit</h3>
+        <p>Whichever track he's on, the moment he opens a project he should run <code>/init</code> — Claude reads the whole codebase and writes its own <code>CLAUDE.md</code> context file. This one step is where most people's productivity suddenly jumps, because Claude stops guessing and starts working from real context. Teach this on day one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESOURCE LIBRARY ============ -->
+<section id="library">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">The full library</div>
+      <h2>Every resource, and exactly what it teaches</h2>
+      <p>The roadmap above sequences these for you. Here's the detail on each one so you know what you're getting before you click.</p>
+    </div>
+
+    <!-- Official & Free -->
+    <div class="lib-group">
+      <h3>Official &amp; free <span class="lg-tag lg-free">Start here</span></h3>
+      <p class="lg-desc">Made by Anthropic — always current, never teaches outdated workflows.</p>
+      <div class="cards">
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-official">Official</span>
+            <span class="badge b-free">Free</span>
+            <span class="badge">Beginner</span>
+            <span class="badge">~3–4 hrs</span>
+          </div>
+          <h4>Claude Code 101</h4>
+          <p class="who">For devs new to software engineering, or experienced engineers new to AI agents.</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>Installing &amp; setting up Claude Code</li>
+            <li>Core workflows: edit, run, debug</li>
+            <li>Customizing Claude to your project</li>
+            <li>From first command to confident daily use</li>
+          </ul>
+          <a class="cta" href="https://anthropic.skilljar.com/claude-code-101" target="_blank" rel="noopener">
+            Open course
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-official">Official</span>
+            <span class="badge b-free">Free</span>
+            <span class="badge">Intermediate</span>
+            <span class="badge">~4–5 hrs</span>
+          </div>
+          <h4>Claude Code in Action</h4>
+          <p class="who">The natural follow-on once the basics feel comfortable.</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>Multi-tool use for complex tasks</li>
+            <li>Context management strategies</li>
+            <li>Custom commands &amp; MCP servers</li>
+            <li>GitHub workflow automation</li>
+          </ul>
+          <a class="cta" href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank" rel="noopener">
+            Open course
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-official">Official</span>
+            <span class="badge b-free">Free</span>
+            <span class="badge">All levels</span>
+          </div>
+          <h4>Anthropic Academy</h4>
+          <p class="who">For understanding Claude broadly — the assistant &amp; the API, not just the coding tool.</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>How Claude "thinks" &amp; how to prompt it</li>
+            <li>Building with Claude beyond the terminal</li>
+            <li>Foundations that make everything else click</li>
+          </ul>
+          <a class="cta" href="https://www.anthropic.com/learn/build-with-claude" target="_blank" rel="noopener">
+            Open academy
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Non-coder -->
+    <div class="lib-group">
+      <h3>For non-coders &amp; operators <span class="lg-tag lg-free">Free</span></h3>
+      <p class="lg-desc">Teaches Claude Code as a <em>work tool</em>, not a programming environment.</p>
+      <div class="cards">
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-free">Free</span>
+            <span class="badge">No coding</span>
+            <span class="badge">Hands-on</span>
+          </div>
+          <h4>CC for Everyone</h4>
+          <p class="who">The best fit if your buddy is a business/operator type (think: your GoHighLevel background).</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>Learn by doing real work — no videos to slog through</li>
+            <li>Skills, agents &amp; MCP in plain English</li>
+            <li>How pricing actually works</li>
+            <li>Using Claude to get tasks done, not to code</li>
+          </ul>
+          <a class="cta" href="https://ccforeveryone.com/" target="_blank" rel="noopener">
+            Open course
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Structured / paid -->
+    <div class="lib-group">
+      <h3>Structured &amp; certified <span class="lg-tag lg-paid">Paid · optional</span></h3>
+      <p class="lg-desc">If he likes a graded, project-based path with a certificate at the end.</p>
+      <div class="cards">
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-paid">Paid</span>
+            <span class="badge">Certificate</span>
+            <span class="badge">Beginner→</span>
+            <span class="badge">Vanderbilt Univ.</span>
+          </div>
+          <h4>Coursera: Claude Code</h4>
+          <p class="who">The most "real curriculum" option — university-built, structured weeks.</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>Software engineering with AI agents</li>
+            <li>Going from skeptic to confident daily user</li>
+            <li>Productivity workflows, graded &amp; paced</li>
+          </ul>
+          <a class="cta" href="https://www.coursera.org/learn/claude-code" target="_blank" rel="noopener">
+            View on Coursera
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-paid">Paid</span>
+            <span class="badge">Fast</span>
+            <span class="badge">Beginner</span>
+            <span class="badge">~1 day</span>
+          </div>
+          <h4>Claude Code In a Day (Udemy)</h4>
+          <p class="who">For someone who wants to binge it in one sitting.</p>
+          <div class="learn-label">You'll learn</div>
+          <ul>
+            <li>Crash-course setup to working fast</li>
+            <li>Core features without the deep dives</li>
+            <li>Quick momentum, then graduate to the docs</li>
+          </ul>
+          <a class="cta" href="https://www.udemy.com/course/claudecode/" target="_blank" rel="noopener">
+            View on Udemy
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Reference -->
+    <div class="lib-group">
+      <h3>Keep open as reference <span class="lg-tag lg-ref">Not a course</span></h3>
+      <p class="lg-desc">Bookmark this once he's past the basics — it's the source of truth.</p>
+      <div class="cards">
+
+        <div class="card">
+          <div class="badges">
+            <span class="badge b-official">Official</span>
+            <span class="badge b-free">Free</span>
+            <span class="badge">Reference</span>
+          </div>
+          <h4>Claude Code Docs</h4>
+          <p class="who">Look things up as needed — don't read end to end.</p>
+          <div class="learn-label">Covers</div>
+          <ul>
+            <li>Install, quickstart, common workflows</li>
+            <li><code>CLAUDE.md</code>, hooks, skills, sub-agents</li>
+            <li>MCP integration &amp; IDE setup</li>
+          </ul>
+          <a class="cta" href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">
+            Open docs
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ HABITS ============ -->
+<section id="habits">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Build these early</div>
+      <h2>5 habits that separate fast learners from frustrated ones</h2>
+    </div>
+    <div class="habits">
+
+      <div class="habit">
+        <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></span>
+        <h4>Run <code>/init</code> first</h4>
+        <p>In any project, let Claude generate its own context file before you ask for anything.</p>
+      </div>
+
+      <div class="habit">
+        <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <h4>Small, clear tasks</h4>
+        <p>Ask for one focused change at a time. Specific requests get dramatically better results.</p>
+      </div>
+
+      <div class="habit">
+        <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <h4>Read the diff</h4>
+        <p>Always glance at what Claude changed before accepting. You stay in control and you learn faster.</p>
+      </div>
+
+      <div class="habit">
+        <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></span>
+        <h4>Learn the slash commands</h4>
+        <p>Type <code>/</code> to see what's available. They're shortcuts for the things you'll do constantly.</p>
+      </div>
+
+      <div class="habit">
+        <span class="h-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 2a10 10 0 0 1 10 10"/></svg></span>
+        <h4>Connect his tools (MCP)</h4>
+        <p>Once comfortable, hook up the apps he actually uses. That's when Claude becomes a real coworker.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ JARGON ============ -->
+<section id="jargon">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Decode the jargon</div>
+      <h2>The words you'll hear, in one sentence each</h2>
+      <p>Skim this before starting so nothing in the courses feels like a wall.</p>
+    </div>
+    <dl class="jargon">
+      <div class="term"><dt>CLAUDE.md</dt><dd>A project notes file Claude reads automatically — its memory of how your project works.</dd></div>
+      <div class="term"><dt>Slash command</dt><dd>A shortcut you type starting with <code>/</code> (like <code>/init</code>) to trigger built-in actions.</dd></div>
+      <div class="term"><dt>MCP</dt><dd>"Model Context Protocol" — how Claude plugs into outside apps (Gmail, Drive, your database, etc.).</dd></div>
+      <div class="term"><dt>Skill</dt><dd>A reusable mini-instruction set that teaches Claude how to do a specific job well.</dd></div>
+      <div class="term"><dt>Sub-agent</dt><dd>A helper Claude spins up to handle part of a task in parallel, then reports back.</dd></div>
+      <div class="term"><dt>Hook</dt><dd>An automated rule that runs every time something happens (e.g. format code after every edit).</dd></div>
+      <div class="term"><dt>Context window</dt><dd>How much Claude can "hold in mind" at once. Manage it well and answers stay sharp.</dd></div>
+      <div class="term"><dt>Plan mode</dt><dd>Claude proposes a plan and waits for your OK before touching anything. Great for big changes.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <p>Built as a starting point for learning Claude &amp; Claude Code. Progress is saved locally in this browser only.</p>
+    <div class="src">
+      <a href="https://anthropic.skilljar.com/claude-code-101" target="_blank" rel="noopener">Claude Code 101</a>
+      <a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank" rel="noopener">Claude Code in Action</a>
+      <a href="https://www.anthropic.com/learn/build-with-claude" target="_blank" rel="noopener">Anthropic Academy</a>
+      <a href="https://ccforeveryone.com/" target="_blank" rel="noopener">CC for Everyone</a>
+      <a href="https://www.coursera.org/learn/claude-code" target="_blank" rel="noopener">Coursera</a>
+      <a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code Docs</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Roadmap data ----------
+  const PATHS = {
+    builder: {
+      title: "Your Builder Path",
+      sub: "Do these in order. Each builds on the last. Check a box when you finish — progress saves automatically in this browser.",
+      steps: [
+        { id: "b1", title: "Install Claude Code &amp; run /init", meta: "~20 min · Docs", desc: "Install the CLI, open a real project, and run <code>/init</code> so Claude writes its own context file. This is your foundation.", link: "https://code.claude.com/docs/en/overview", linkText: "Quickstart docs" },
+        { id: "b2", title: "Claude Code 101", meta: "~3–4 hrs · Official, free", desc: "The official beginner course: setup, core workflows, and customizing Claude to your project.", link: "https://anthropic.skilljar.com/claude-code-101", linkText: "Open course" },
+        { id: "b3", title: "Claude Code in Action", meta: "~4–5 hrs · Official, free", desc: "Level up: multi-tool use, context management, custom commands, MCP servers, and GitHub automation.", link: "https://anthropic.skilljar.com/claude-code-in-action", linkText: "Open course" },
+        { id: "b4", title: "Build or refactor a real project", meta: "Hands-on · the most important step", desc: "Pick something real and small. Ship a feature or refactor a file with Claude. Reading teaches you 20%; doing teaches the rest.", link: "", linkText: "" },
+        { id: "b5", title: "Dip into the docs as you hit walls", meta: "Reference · as needed", desc: "Hooks, sub-agents, deeper MCP — learn these the moment you have a real reason to. Don't pre-read.", link: "https://code.claude.com/docs/en/overview", linkText: "Open docs" },
+        { id: "b6", title: "Optional: Coursera for depth + a cert", meta: "Paid · optional", desc: "If he wants a structured, graded path with a certificate, the Vanderbilt course is the most curriculum-like option.", link: "https://www.coursera.org/learn/claude-code", linkText: "View course" }
+      ]
+    },
+    operator: {
+      title: "Your Operator Path",
+      sub: "Built for using Claude as an AI coworker — no coding background needed. Check a box when you finish; progress saves in this browser.",
+      steps: [
+        { id: "o1", title: "CC for Everyone", meta: "Free · no coding · hands-on", desc: "The best starting point for non-coders. Learn by doing real work — skills, agents, MCP, and pricing in plain English.", link: "https://ccforeveryone.com/", linkText: "Open course" },
+        { id: "o2", title: "Anthropic Academy: Build with Claude", meta: "~2 hrs · Official, free", desc: "Understand how Claude thinks and how to prompt it well. This makes everything else click.", link: "https://www.anthropic.com/learn/build-with-claude", linkText: "Open academy" },
+        { id: "o3", title: "Claude Code 101 (the early sections)", meta: "~1–2 hrs · Official, free", desc: "Just the install + basics. You don't need the deep engineering parts — focus on getting set up and running commands.", link: "https://anthropic.skilljar.com/claude-code-101", linkText: "Open course" },
+        { id: "o4", title: "Run a real work task end-to-end", meta: "Hands-on · the most important step", desc: "Pick an actual task — research, a draft, a spreadsheet cleanup — and do it with Claude. Doing beats watching every time.", link: "", linkText: "" },
+        { id: "o5", title: "Connect your tools with MCP", meta: "Free · the coworker unlock", desc: "Hook up the apps he already uses (email, drive, etc.). This is the moment Claude turns into a real assistant.", link: "https://ccforeveryone.com/", linkText: "MCP guides" },
+        { id: "o6", title: "Optional: Coursera for a structured cert", meta: "Paid · optional", desc: "Wants a paced, graded curriculum with a certificate? The Vanderbilt course works even from a non-dev start.", link: "https://www.coursera.org/learn/claude-code", linkText: "View course" }
+      ]
+    }
+  };
+
+  const STORE_KEY = "claudeLearnProgress_v1";
+  let currentTrack = "builder";
+
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveProgress(p) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+
+  function renderRoadmap(track) {
+    const data = PATHS[track];
+    document.getElementById("path-title").innerHTML = data.title;
+    document.getElementById("path-sub").innerHTML = data.sub;
+
+    const progress = loadProgress();
+    const container = document.getElementById("roadmap-steps");
+    container.innerHTML = "";
+
+    data.steps.forEach((s, i) => {
+      const done = !!progress[s.id];
+      const step = document.createElement("div");
+      step.className = "step" + (done ? " done" : "");
+
+      const linkHTML = s.link
+        ? `<a class="step-link" href="${s.link}" target="_blank" rel="noopener">${s.linkText}
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+           </a>`
+        : "";
+
+      step.innerHTML = `
+        <div class="step-num">${done ? '&#10003;' : (i + 1)}</div>
+        <div class="step-body">
+          <div class="sb-head">
+            <input type="checkbox" class="step-check" data-id="${s.id}" ${done ? "checked" : ""} aria-label="Mark complete" />
+            <div class="sb-titles">
+              <h4>${s.title}</h4>
+              <div class="sb-meta">${s.meta}</div>
+            </div>
+          </div>
+          <p>${s.desc}</p>
+          ${linkHTML}
+        </div>`;
+      container.appendChild(step);
+    });
+
+    container.querySelectorAll(".step-check").forEach(cb => {
+      cb.addEventListener("change", e => {
+        const p = loadProgress();
+        if (e.target.checked) p[e.target.dataset.id] = true;
+        else delete p[e.target.dataset.id];
+        saveProgress(p);
+        renderRoadmap(currentTrack);
+      });
+    });
+
+    updateProgressBar(track);
+  }
+
+  function updateProgressBar(track) {
+    const data = PATHS[track];
+    const progress = loadProgress();
+    const total = data.steps.length;
+    const done = data.steps.filter(s => progress[s.id]).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("pbar-fill").style.width = pct + "%";
+    document.getElementById("pbar-done").textContent = done;
+    document.getElementById("pbar-total").textContent = total;
+  }
+
+  // Track buttons
+  document.querySelectorAll(".track-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".track-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTrack = btn.dataset.track;
+      renderRoadmap(currentTrack);
+      document.getElementById("roadmap").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Reset
+  document.getElementById("reset-progress").addEventListener("click", () => {
+    saveProgress({});
+    renderRoadmap(currentTrack);
+  });
+
+  // Init
+  renderRoadmap(currentTrack);
+</script>
+
+</body>
+</html>
